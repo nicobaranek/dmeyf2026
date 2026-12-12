@@ -1,0 +1,14 @@
+/tmp/r-audit/usr/lib/R/bin/exec/R: /lib/x86_64-linux-gnu/libpcre2-8.so.0: no version information available (required by /tmp/r-audit/usr/lib/R/lib/libR.so)
+
+Attaching package: ‘data.table’
+
+The following object is masked from ‘package:base’:
+
+    %notin%
+
+CHECKPOINT_GUARDADO BO 150497
+CHECKPOINT_GUARDADO BO 931363
+CHECKPOINT_GUARDADO BO 240707
+CHECKPOINT_GUARDADO FINAL 150497
+VALIDACION_OK ventanas, procesos aislados, binning, reinicio, checkpoints, metrica
+AVG_TEST_OK NA, cero, clientes, orden, 1200 columnas, no futuro, muestreo equivalente

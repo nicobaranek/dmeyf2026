@@ -1,0 +1,22 @@
+source(file.path(Sys.getenv('TASK_ROOT'),'paquete/common.R'))
+sel<-readRDS(file.path(ROOT,'bo_230063/resultados/bo_230063/seleccion.rds'))
+stopifnot(sel$primigenia==230063L,sel$train_hasta==202102L,sel$validate==202104L)
+r<-file.path(ROOT,'resultados','primigenia_230063');dir.create(r,recursive=TRUE,showWarnings=FALSE);setwd(r)
+RUN_CONTEXT<-digest(list(task='AGOSTO_SEGUNDA_V1',sel=sel,dataset=readLines(file.path(ROOT,'dataset_SHA256.txt')),code=readLines(file.path(PKG,'SHA256SUMS')),version=as.character(packageVersion('lightgbm'))),algo='sha256')
+if(file.exists('context.rds'))stopifnot(identical(readRDS('context.rds'),RUN_CONTEXT))
+atomic_rds(RUN_CONTEXT,'context.rds');atomic_rds(sel,'seleccion.rds')
+a<-prepare_data(202108L,202106L,FALSE,230063L)
+stopifnot(identical(a$features,sel$features))
+dataset_train_final<-a$train;campos_buenos<-a$features
+p<-train_component(sel$params,'EPIC',128L,a$X,230063L)
+out<-a$ids[,.(numero_de_cliente,foto_mes)];out[,prob_epic:=p];atomic_table(out,'predicciones_agosto.tsv')
+export_ids(out,p,11000L,'CANDIDATO_EPIC_11000.txt');writeLines('OK','SEGUNDA_COMPLETA.txt')
+x<-fread(file.path(ROOT,'resultados/primigenia_230047/predicciones_agosto.tsv'))
+setorder(x,numero_de_cliente);setorder(out,numero_de_cliente)
+stopifnot(identical(x$numero_de_cliente,out$numero_de_cliente),all(x$foto_mes==202108L),all(out$foto_mes==202108L))
+x[,`:=`(prob_230047=prob_epic,prob_230063=out$prob_epic)];x[,prob_epic:=NULL]
+x[,prob_promedio:=(prob_230047+prob_230063)/2]
+setwd(file.path(ROOT,'resultados'));atomic_table(x,'predicciones_agosto_dos.tsv')
+for(k in c(10000L,11000L,12000L,13000L))export_ids(x,x$prob_promedio,k,paste0('CANDIDATO_DOS_',k,'.txt'))
+writeLines('Dos primigenias, 128 modelos cada una. Promedio equiponderado. IDs de agosto sin encabezado. Cortes candidatos: falta elegir entrega, no enviada.','LEEME_CANDIDATOS.txt')
+writeLines('OK','COMPLETADO.txt')

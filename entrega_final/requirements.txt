@@ -1,3 +1,4 @@
+# Entorno en que se ejecutó la reproducción liviana (Python 3.13.5; requiere >=3.11).
 pandas==2.2.3
 numpy==2.3.5
 matplotlib==3.10.8

@@ -1,0 +1,37 @@
+{
+  "original": {
+    "pesos": {
+      "EPIC": 25,
+      "INTRAMES64": 25,
+      "FIJO3000": 50
+    },
+    "modelos": 323,
+    "clientes": 11000,
+    "duplicados": 0,
+    "coincidencia_conjunto": true,
+    "coincidencia_bytes": true,
+    "sha256_recalculado": "a247d4234971daca850b557763fe3070978393adaf1cd357fd3b0e70258505a9",
+    "sha256_referencia": "a247d4234971daca850b557763fe3070978393adaf1cd357fd3b0e70258505a9"
+  },
+  "alternativo": {
+    "pesos": {
+      "CLASICA": 30,
+      "EPIC": 25,
+      "INTRAMES64": 20,
+      "SIN3": 15,
+      "FIJO3000": 10
+    },
+    "modelos": 483,
+    "clientes": 11000,
+    "duplicados": 0,
+    "coincidencia_conjunto": true,
+    "coincidencia_bytes": false,
+    "sha256_recalculado": "e440cde9aac603debfb40fb679e170ac5780f4607b7708fd79421e53679b3718",
+    "sha256_referencia": "9ec756f976b909b70e2e135427fe473d9e95abc37aab124fa67b3122ce509e52"
+  },
+  "comparacion": {
+    "coincidentes": 10448,
+    "reemplazos": 552,
+    "ganancia_alternativo_agosto": null
+  }
+}

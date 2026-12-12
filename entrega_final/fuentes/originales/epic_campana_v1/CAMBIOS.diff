@@ -1,0 +1,278 @@
+--- EPIC_original.R
++++ run.R
+@@ -1,5 +1,6 @@
++options(repos=c(CRAN="https://cloud.r-project.org"))
+ # instala solo lo que falta (la primera vez puede tardar)
+-paquetes <- c("data.table", "R.utils", "rlist", "rlang", "ulimit", "primes", "bbotk", "mlr3", "mlr3mbo", "mlr3learners", "DiceKriging", "lightgbm")
++paquetes <- c("data.table", "R.utils", "rlist", "rlang", "ulimit", "primes", "bbotk", "mlr3", "mlr3mbo", "mlr3learners", "DiceKriging", "lightgbm", "yaml", "paradox", "Rcpp", "digest")
+ faltan <- paquetes[!sapply(paquetes, requireNamespace, quietly = TRUE)]
+ if (length(faltan) > 0) install.packages(faltan)
+ 
+@@ -17,7 +18,7 @@
+ library(mlr3)
+ library(mlr3mbo)
+ library(mlr3learners)
+-# library(paradox)
++library(paradox)
+ library(DiceKriging)
+ library(lightgbm)
+ 
+@@ -65,7 +66,7 @@
+ )
+ 
+ notificar <- function( mensaje ) {
+-  system( paste0( "curl -d ", '"', mensaje, '"', " ",  PARAM$notify ), intern=TRUE )
++  invisible(NULL)
+ }
+ 
+ # Limitar la memoria RAM
+@@ -126,6 +127,7 @@
+   if (verbose) cat(linea)   # imprimo por pantalla
+ }
+ 
++source("/home/ds/epic_run/paquete/recovery.R")
+ yaml_parametros <- "config-epic.yaml"
+ 
+ # Leer el archivo de configuración.
+@@ -236,7 +238,7 @@
+   if (verbose) cat(linea)   # imprimo por pantalla
+ }
+ 
+-PARAM$data_dir <- "~/buckets/b1/datasets"  # gustavo
++# Ruta del YAML, sin sustituirla por una ruta personal
+ archivo_crudo    <- file.path(PARAM$data_dir, "competencia_02_crudo.csv")
+ archivo_ternaria <- file.path(PARAM$data_dir, "competencia_02.csv")
+ 
+@@ -278,7 +280,8 @@
+   # pego el resultado en el dataset original y grabo
+   setorder(dsimple, pos)
+   dataset[, clase_ternaria := dsimple$clase_ternaria]
+-  fwrite(dataset, file = archivo_ternaria, sep = ",")
++  fwrite(dataset, file = paste0(archivo_ternaria,".tmp"), sep = ",")
++  stopifnot(file.rename(paste0(archivo_ternaria,".tmp"),archivo_ternaria))
+   rm(dataset, dsimple); gc()
+ }
+ cat("Uso:", archivo_ternaria, "\n")
+@@ -288,6 +291,15 @@
+ dir.create(file.path(PARAM$exp_dir, PARAM$experimento), showWarnings = FALSE, recursive = TRUE)
+ file.copy( yaml_parametros, file.path(PARAM$exp_dir, PARAM$experimento), overwrite= TRUE)
+ setwd(file.path(PARAM$exp_dir, PARAM$experimento))
++RUN_CONTEXT <- digest::digest(list(config_sha=digest::digest(file='config-epic.yaml',algo='sha256'),
++ code_sha=digest::digest(file='/home/ds/epic_run/paquete/run.R',algo='sha256'),
++ data_sha=readLines('/home/ds/epic_run/resultados/dataset_SHA256.txt'),
++ lightgbm=as.character(packageVersion('lightgbm'))),algo='sha256')
++if(file.exists('context.rds')) stopifnot(identical(readRDS('context.rds'),RUN_CONTEXT))
++atomic_rds(RUN_CONTEXT,'context.rds')
++writeLines(capture.output(sessionInfo()),'sessionInfo.txt')
++restore_objective_log()
++
+ 
+ # lectura del dataset (solo hasta el mes del future: no hace falta mas)
+ dataset <- fread(archivo_ternaria, stringsAsFactors = TRUE)
+@@ -733,6 +745,12 @@
+   bitacora("FE intra mes END")
+ }
+ 
++if (identical(config$tratamiento,'sin3')) {
++ quitar <- c('internet','tmobile_app','cmobile_app_trx')
++ stopifnot(all(quitar %in% names(dataset)))
++ dataset[, (quitar) := NULL]
++ writeLines(quitar,'variables_eliminadas.txt')
++}
+ if( PARAM$etapa$FEhistlags ) {
+   bitacora("Feature Engineering Historico lags START")   
+ 
+@@ -975,6 +993,9 @@
+   c("clase_ternaria", "clase01", "azar", "training")
+ )
+ cat("Columnas para entrenar:", length(campos_buenos),"\n")
++atomic_table(data.table(feature=campos_buenos),'features.csv')
++if(identical(config$tratamiento,'sin3')) stopifnot(!any(grepl('^(internet|tmobile_app|cmobile_app_trx)($|_)',campos_buenos)))
++
+ 
+ dataset_validate[, .N, foto_mes]
+ 
+@@ -1026,10 +1047,7 @@
+     sem <- semillas_local[isem]
+     param_completo$seed <- sem
+     # entreno LightGBM
+-    modelo <- lgb.train(
+-      data= dtrain,
+-      param= param_completo
+-    )
++    modelo <- load_or_train(dtrain,param_completo,"BO")
+ 
+     # Topologia del arbol
+     lgb.save( modelo, file= "modelito.txt")
+@@ -1081,59 +1099,34 @@
+ }
+ 
+ Estimar_lightgbm <- function(xs) {
+-
+-  flush.console()
+-
+-  # si ya fue consultado, lo devuelvo  
+-  xstabla <- as.data.table(xs)
+-  if( file.exists( "BO_log.txt") ) {
+-      
+-     tb6 <- fread( "BO_log.txt" )
+-     tb7 <- tb6[ xstabla ,
+-       on= names(xs),
+-     ]
+-
+-     if( tb7[ !is.na(fecha),.N ] >  0 ) {
+-       vmetrica <- tb7[, min(metrica, na.rm=TRUE)]
+-       if( vmetrica != Inf ) return( list( "metrica" = vmetrica ) )
+-     }
+-     
+-  }
+-
+-  giter <<- giter + 1
+-
+-  semillas_local <- PARAM$semillas_BO[ seq(PARAM$hyperparametertuning$ksemillerio) ]
+-  res1 <- Estimar_lightgbm_one( xs, 1, semillas_local)
+-
+-  cat( res1$metrica, "\t" )
+-  flush.console()
+-  if( res1$metrica > GLOBAL_metrica_mayor & 
+-      PARAM$hyperparametertuning$kmaldicion > 1 ) {
+-      
+-    menor <- res1$metrica
+-    for( i in 2:PARAM$hyperparametertuning$kmaldicion ) {
+-      
+-      desde <- PARAM$hyperparametertuning$ksemillerio * (i-1) + 1
+-      hasta <- desde + PARAM$hyperparametertuning$ksemillerio  - 1
+-      semillas_local <- PARAM$semillas_BO[ desde:hasta ]
+-      
+-      res <- Estimar_lightgbm_one( xs, i, semillas_local)
+-      cat( res$metrica, "\t" )
+-      flush.console()
+-      if( res$metrica < menor ) {
+-          menor <- res$metrica
+-          res1 <- copy( res )
+-      }
+-    }
+-  }
+-  cat( "\n" )
+-
+-  if( res1$metrica  > GLOBAL_metrica_mayor )  GLOBAL_metrica_mayor <<-  res1$metrica
+-
+-  loguear(res1, "BO_log.txt")
+-  bitacora(paste0("Bayesian Optimization  iter= ", res1$iter ) )
+-  set.seed(PARAM$semilla_primigenia, kind= "L'Ecuyer-CMRG")  # le reordeno a mlr3MBO
+-  return( list( metrica = res1$metrica) )
++ key <- digest::digest(list(context=RUN_CONTEXT,xs=xs),algo='sha256')
++ path <- file.path('cache_objectives',paste0(key,'.rds'))
++ if(file.exists(path)) {
++  res1 <- readRDS(path)
++  giter <<- max(giter,res1$iter)
++  GLOBAL_metrica_mayor <<- max(GLOBAL_metrica_mayor,res1$metrica)
++  set.seed(PARAM$semilla_primigenia,kind="L'Ecuyer-CMRG")
++  return(list(metrica=res1$metrica))
++ }
++ giter <<- giter+1
++ semillas_local <- PARAM$semillas_BO[seq(PARAM$hyperparametertuning$ksemillerio)]
++ res1 <- Estimar_lightgbm_one(xs,1,semillas_local)
++ if(res1$metrica>GLOBAL_metrica_mayor && PARAM$hyperparametertuning$kmaldicion>1) {
++  menor <- res1$metrica
++  for(i in 2:PARAM$hyperparametertuning$kmaldicion) {
++   desde <- PARAM$hyperparametertuning$ksemillerio*(i-1)+1
++   hasta <- desde+PARAM$hyperparametertuning$ksemillerio-1
++   res <- Estimar_lightgbm_one(xs,i,PARAM$semillas_BO[desde:hasta])
++   if(res$metrica<menor) {menor<-res$metrica;res1<-copy(res)}
++  }
++ }
++ res1$fecha <- format(Sys.time(),'%Y%m%d.%H%M%S')
++ atomic_rds(res1,path)
++ restore_objective_log()
++ GLOBAL_metrica_mayor <<- max(GLOBAL_metrica_mayor,res1$metrica)
++ bitacora(paste0('Bayesian Optimization iter=',res1$iter))
++ set.seed(PARAM$semilla_primigenia,kind="L'Ecuyer-CMRG")
++ return(list(metrica=res1$metrica))
+ }
+ 
+ # dejo los datos de training en el formato que necesita LightGBM
+@@ -1209,7 +1202,10 @@
+ bitacora("Bayesian Optimization configured")
+ 
+ bitacora("Bayesian Optimization START")
+-bayesiana_salida <- optimizer$optimize(instance)
++if (nrow(instance$archive$data) < PARAM$hyperparametertuning$init + PARAM$hyperparametertuning$iteraciones_inteligentes) {
++ bayesiana_salida <- optimizer$optimize(instance)
++}
++atomic_table(as.data.table(instance$archive$data),'BO_archive.tsv')
+ bitacora("Bayesian Optimization END")
+ 
+ # control: deben ser init + iteraciones_inteligentes 
+@@ -1282,20 +1278,12 @@
+     ".txt"
+   )
+ 
+-  if( file.exists( archivo ) )  next 
++  # Se carga y valida el checkpoint en load_or_train.
+ 
+   param_semilla <- param_final
+   param_semilla$seed <- sem
+ 
+-  modelito_final <- lgb.train(
+-    data= dtrain_final,
+-    param= param_semilla
+-  )
+-
+-  lgb.save(
+-    booster= modelito_final,
+-    filename= archivo
+-  )
++  modelito_final <- load_or_train(dtrain_final,param_semilla,"FINAL",archivo)
+     
+   tb_impo <- lgb.importance(modelito_final)
+   tb_impo[, semilla := sem]
+@@ -1359,7 +1347,7 @@
+   return( res )
+ }
+ 
+-rm("tb_metricas")
++if(exists("tb_metricas")) rm("tb_metricas")
+ tb_prediccion <- copy( dfuture[, list(numero_de_cliente, foto_mes, clase_ternaria) ] )
+ X_future <- data.matrix(dfuture[, campos_buenos, with = FALSE])
+ 
+@@ -1417,15 +1405,15 @@
+   sep= "\t"
+ )
+ 
+-fwrite( tb_metricas[ qsemillas == PARAM$semillas_finales ],
++fwrite( tb_metricas[ qsemillas == PARAM$semillas_finales_n ],
+   file= "tb_metricas_last.txt",
+   sep= "\t"
+ )
+ 
+ 
+-tb_metricas[ qsemillas == PARAM$semillas_finales ]
+-
+-tb_imprimir <- tb_metricas[ qsemillas == PARAM$semillas_finales ]
++tb_metricas[ qsemillas == PARAM$semillas_finales_n ]
++
++tb_imprimir <- tb_metricas[ qsemillas == PARAM$semillas_finales_n ]
+ 
+ for( i in seq(nrow(tb_imprimir) ) ) {
+     notificar( paste0( "Epic : ", tb_imprimir[i, ganancia_max] ) )
+@@ -1433,4 +1421,19 @@
+ 
+ bitacora("Final Prediction END")
+ 
+-bitacora("Fin")+bitacora("Fin")
++atomic_table(tb_metricas,'metricas_por_cantidad_semillas.tsv')
++atomic_table(tb_metricas[qsemillas==PARAM$semillas_finales_n],'resumen.csv')
++for(ra in PARAM$BO_ranking) {
++ it <- tb_bayesiana[ra,iter]
++ curva <- copy(tb_prediccion[,list(numero_de_cliente,foto_mes,clase_ternaria)])
++ curva[,prob:=tb_prediccion[[paste0('prob_final_',it)]]]
++ setorder(curva,-prob)
++ curva[,envios:=seq_len(.N)]
++ curva[,ganancia_acumulada:=cumsum(ifelse(clase_ternaria=='BAJA+2',1.0725,-0.0275))]
++ curva[,ganancia_suave:=frollmean(ganancia_acumulada,n=1001,align='center',na.rm=TRUE)]
++ atomic_table(curva,paste0('curva_ganancia_rank',ra,'.tsv'))
++}
++stopifnot(nrow(tb_metricas[qsemillas==PARAM$semillas_finales_n])==length(PARAM$BO_ranking))
++writeLines(format(Sys.time(),tz='UTC'),'COMPLETADO.txt.tmp')
++stopifnot(file.rename('COMPLETADO.txt.tmp','COMPLETADO.txt'))

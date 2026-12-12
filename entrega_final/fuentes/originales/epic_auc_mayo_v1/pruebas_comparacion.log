@@ -1,0 +1,33 @@
+/tmp/r-audit/usr/lib/R/bin/exec/R: /lib/x86_64-linux-gnu/libpcre2-8.so.0: no version information available (required by /tmp/r-audit/usr/lib/R/lib/libR.so)
+
+Attaching package: ‘data.table’
+
+The following object is masked from ‘package:base’:
+
+    %notin%
+
+                          variante ganancia_max_exploratoria
+                            <char>                     <num>
+1:                    peso_AUC32_0                  7823.750
+2:                  peso_AUC32_0.5                  8269.701
+3:                    peso_AUC32_1                  8566.580
+4: AUC128_no_pareado_con_control32                  8566.580
+   envios_max_exploratorio ganancia_11000 env8000 env8500 env9000 env9500
+                     <int>          <num>   <num>   <num>   <num>   <num>
+1:                   15500         2997.5  -220.0  316.25   852.5 1388.75
+2:                   15500         6158.9  5298.7 5629.25  5615.5 5601.75
+3:                    8475         8497.5  8580.0 8566.25  8552.5 8538.75
+4:                    8475         8497.5  8580.0 8566.25  8552.5 8538.75
+   env10000 env10500 env11000 env11500 env12000 env12500 env13000 env13500
+      <num>    <num>    <num>    <num>    <num>    <num>    <num>    <num>
+1:     1925  2461.25   2997.5  3533.75     4070  4606.25   5142.5  5678.75
+2:     5588  6021.95   6158.9  6145.15     6655  7191.25   7194.0  7292.45
+3:     8525  8511.25   8497.5  8483.75     8470  8456.25   8442.5  8428.75
+4:     8525  8511.25   8497.5  8483.75     8470  8456.25   8442.5  8428.75
+   env14000 env14500 env15000
+      <num>    <num>    <num>
+1:   6215.0  6751.25   7287.5
+2:   7636.2  7622.45   7928.8
+3:   8415.0  8401.25   8387.5
+4:   8415.0  8401.25   8387.5
+COMPARACION_END_TO_END_OK 128 columnas, 32 pareadas, IDs invertidos, mezclas, exportaciones

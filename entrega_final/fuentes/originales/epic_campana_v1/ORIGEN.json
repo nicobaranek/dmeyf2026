@@ -1,0 +1,12 @@
+{
+  "commit": "31846472f9d533ce0b9921fe12ac8e4435864fd4",
+  "primigenia": 230047,
+  "arms": [
+    "control",
+    "sin3"
+  ],
+  "vm_cpus_each": 6,
+  "vm_ram_gib_each": 128,
+  "deadline_hours": 12,
+  "credit_observed_approx_usd": 254
+}

@@ -1,0 +1,16 @@
+library(data.table);library(digest)
+base<-'/workspace/scratch/91bdd8f12ec8/epic_auc_mayo_v1'
+source(file.path(base,'protocol.R'));source(file.path(base,'recovery.R'))
+td<-tempfile();dir.create(td);setwd(td);dir.create('control');src<-file.path(td,'control')
+writeLines('ok',file.path(src,'COMPLETADO.txt'));dir.create(file.path(src,'FINAL'))
+campos_buenos<-c('v1','v2')
+PARAM<-list(hyperparametertuning=list(metrica='auc'),semillas_final=100001:100128)
+for(sem in PARAM$semillas_final[1:32]) {f<-file.path(src,'FINAL',paste0('modelo_',sem,'.txt'));writeLines('feature_names=v1 v2',f);saveRDS(list(params=list(seed=sem),sha=digest(file=f,algo='sha256')),paste0(f,'.rds'))}
+tb_bayesiana<-data.table(iter=7L);config<-list(test=TRUE)
+tb_prediccion<-data.table(numero_de_cliente=1:16000,foto_mes=202105L,clase_ternaria=c(rep('BAJA+2',8000),rep('CONTINUA',8000)))
+for(sem in PARAM$semillas_final)set(tb_prediccion,j=paste0('iter7_sem',sem),value=seq(1,0,length.out=16000))
+ctrl<-copy(tb_prediccion[,1:3]);ctrl[,prob:=seq(0,1,length.out=.N)];ctrl<-ctrl[.N:1];fwrite(ctrl,file.path(src,'predicciones.tsv'),sep='\t')
+s<-readLines(file.path(base,'comparar.R'));s<-s[!grepl("^src<-",s)];eval(parse(text=s))
+r<-fread('salidas/comparacion_auc_mayo.tsv');stopifnot(nrow(r)==4,r[variante=='peso_AUC32_1',ganancia_11000]>r[variante=='peso_AUC32_0',ganancia_11000],file.exists('COMPLETADO.txt'))
+cat('COMPARACION_END_TO_END_OK 128 columnas, 32 pareadas, IDs invertidos, mezclas, exportaciones\n')
+setwd(base);unlink(td,recursive=TRUE)

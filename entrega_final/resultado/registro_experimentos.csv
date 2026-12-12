@@ -1,0 +1,16 @@
+experimento,selector,semillas,hipotesis,evidencia,alcance,entrega_original,alternativo,escenario_actual,score_agosto
+EPIC 230047 / 230063,EPIC,128 + 128,BO + ensamble de semillas,Mayo y junio,18 evaluaciones de cada BO; parámetros finales en respaldos,ON,ON,ON,prob_promedio
+EPIC 230071,EPIC_230071,No confirmadas,Otra primigenia,Junio: registro anterior,Código histórico recuperado; sin score agosto,OFF,OFF,OFF,No disponible
+SIN INTERNET,EPIC,Incluidas en EPIC,Excluir internet,Incluido en la receta base,No lo cuento como otra familia,ON,ON,ON,prob_promedio
+Lag 12,EPIC,Incluidas en EPIC,Conservar lags/deltas 12,Mayo y junio: contraste SIN12,"Transformación de la base, no otra familia",ON,ON,ON,prob_promedio
+SIN3,SIN3,32 posteriores,"Eliminar internet, tmobile_app y cmobile_app_trx antes de los lags/deltas","BO y código archivados; 505,41 M suavizados en registro anterior",Score agosto disponible desde el 12/12; no participó de la entrega original,OFF,ON,OFF,sin3_32
+SIN12,SIN12,No confirmadas,Eliminar lag/delta 12,Mayo y junio,Vectores históricos; sin score agosto,OFF,OFF,OFF,No disponible
+AUC,AUC,128 por corrida registrada,Optimizar AUC,Registro anterior: resultados mixtos,Sin vectores originales en el paquete,OFF,OFF,OFF,No disponible
+Fijo 3000,FIJO3000,3,3000 iteraciones fijas,Mayo y junio,Score agosto disponible,ON,ON,ON,fijo3
+Fijo 6000,FIJO6000,3 en comparación de checkpoints,6000 iteraciones fijas,Registro anterior,Sin score agosto independiente,OFF,OFF,OFF,No disponible
+INTRAMES anterior,INTRAMES_ANTERIOR,32,Atributos intrames,Mayo y junio (versiones históricas),Score agosto disponible,OFF,OFF,OFF,intrames32
+CONTROL,CONTROL,32,Control del piloto intrames,Mayo y junio (versiones históricas),Score agosto disponible,OFF,OFF,OFF,control_nuevo32
+INTRAMES original,INTRAMES64,32 + 32,78 atributos intrames,Junio: piloto original,Score agosto disponible; histórico no idéntico,ON,ON,ON,intrames64
+AVG,AVG,32,Promedio histórico acumulado,Junio: iteración histórica 15,Score agosto disponible; versión histórica distinta,OFF,OFF,OFF,avg32
+Estadística Clásica,CLASICA,128,Media e IC95 sobre el pasado,Resultado colaborativo favorable; sin vector propio,Score agosto disponible; variante propia,OFF,ON,OFF,clasica128
+Clásica + AVG,CLASICA_AVG,32,Combinación de features,Sin validación histórica conjunta,Score agosto disponible,OFF,OFF,OFF,clasavg32

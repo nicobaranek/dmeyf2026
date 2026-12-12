@@ -1,0 +1,30 @@
+Experimento,Estado,Evidencia_o_limite,Prioridad_y_accion
+EPIC control,Terminado,"Referencia junio 493,57 M",No repetir
+EPIC sin internet,Terminado,"Junio 505,59 M; mayo 293,30 M maximos exploratorios",Base de comparacion
+Sin3,Terminado con BO incompleta 13/18,"Junio 505,41 M; no supera sin internet",Baja prioridad; no completar BO ahora
+Fijo3000 vs fijo6000,"Terminado junio, 3 semillas; fijo3000 evaluado mayo",3000 elegido para continuar; no BO especifica a 3000,Conservar fijo3000
+AVG historico,"Terminado mayo/junio, 128 finales",Ensamble evaluado; no mejora consistentemente referencia,No producir agosto por ahora
+Intrames78 32 semillas,Terminado mayo/junio,Mejora junio; no consistente mayo,Confirmacion 128 en marcha
+Intrames128 mayo/junio,Lanzado; falta estado final,No afirmar finalizacion sin estado,P1 recuperar resultados
+AUC mayo,Lanzado; falta estado final,Ultimo estado conocido 11/18 BO,P1 recuperar resultados
+AUC junio,Pendiente; lanzador preparado,BO hasta febrero valida abril; final hasta abril evalua junio,P1 ejecutar cuenta nueva; comparar con mayo
+Quitar lag12 y delta12 de EPIC,"Terminado mayo/junio, 32 semillas HP fijos",Retirar pierde a 11000 y maximo; no BO por brazo,Conservar originales; no repetir ahora
+Ensambles de predicciones,Parcialmente terminado,EPIC/fijo/AVG/intrames32 comparados; faltan AUC e intrames128,P1 comparar offline al recibir resultados
+Agosto EPIC dos primigenias,Terminado 128+128,Salidas verificadas; no presentado,Conservar respaldo
+Agosto componentes adicionales,Pendiente,Fijo3000/intrames/AUC solo segun seleccion,P1 reservar tiempo de produccion
+Clasica historica completa del grupo,Pendiente de reproduccion exacta sobre EPIC,No confundir con fijo3000 ni con intrames,P2 requiere codigo exacto y ablacion
+Escalon temporal sobre EPIC sin internet,Pendiente de prueba propia,Resultado colaborativo no prueba aporte incremental actual,P3 postergar
+Pesos mayores para meses viejos,Pendiente sobre EPIC sin internet,Evidencia colaborativa; aviso docente desfavorable en su pipeline,P3 postergar
+EXP/LOG propios,Terminado en baseline colaborativo; no replicado EPIC,Resultados desfavorables propios,No priorizar
+Lags y deltas 1 a 12 todos,No ejecutado; distinto de ablacion lag12,Mayor costo y dimensionalidad,P3 postergar
+Lag3 o lag6 adicionales,Pendiente sobre EPIC,No extrapolar automaticamente resultados de baseline,P3 postergar
+Ventanas 13/15 meses y excluir meses/2019,Pendiente de prueba propia sobre EPIC,No hay mejora propia verificada,P3 postergar
+AutoFE F/G/H,Pendiente,Evidencia grupal exploratoria no replicada,P3 postergar
+Intrames seleccionado vs extendido,No comparacion propia completa de variantes grupales,Intrames78 no cierra todas las variantes,P3 postergar
+Canaritos/seleccion de variables,Pendiente,No evidencia propia de aporte marginal,P3 postergar
+XGBoost/logistica/clustering,Pendiente,Diversidad hipotetica; no mejora propia demostrada,P3 postergar
+Targets/undersampling alternativos,Pendiente,Requiere definir protocolo y comparacion,P3 postergar
+BO con 64 semillas / finales 512 / mas primigenias,Pendiente,EPIC ya usa 32 BO y 128 finales; agosto dos primigenias,P3 postergar
+BO especifica fijo3000,Pendiente,Los fijos probados no tuvieron BO propia a 3000,P3 costoso; no abrir antes de entrega
+Quitar Data Quality,Pendiente de prueba propia,Reporte docente casi igual; no prioridad,P3 postergar
+Rachas/ratios/meses parecidos/tipping point,Ideas pendientes sin protocolo final validado,No declararlas experimentos listos ni ganadores,P3 postergar

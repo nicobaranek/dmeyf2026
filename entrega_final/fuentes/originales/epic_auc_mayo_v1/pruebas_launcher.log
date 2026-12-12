@@ -1,0 +1,22 @@
+..PRECHECK_OK: EPIC sin internet CON lag12; mayo; BO AUC 8+10; 128 finales; comparacion pareada 32 contra 32.
+Se reutiliza solo epic-sin3-20261206-164310 ; maximo 8 horas; pruebas nativas antes de entrenar.
+PRECHECK_OK: EPIC sin internet CON lag12; mayo; BO AUC 8+10; 128 finales; comparacion pareada 32 contra 32.
+Se reutiliza solo epic-sin3-20261206-164310 ; maximo 8 horas; pruebas nativas antes de entrenar.
+PRECHECK_OK: EPIC sin internet CON lag12; mayo; BO AUC 8+10; 128 finales; comparacion pareada 32 contra 32.
+Se reutiliza solo epic-sin3-20261206-164310 ; maximo 8 horas; pruebas nativas antes de entrenar.
+INICIANDO EXPERIMENTOS. CORTE UTC: 2026-12-08T21:00:00Z
+VM iniciada. Consultar python3 ~/epic_auc_mayo.py --status. No repetir --launch.
+PRECHECK_OK: EPIC sin internet CON lag12; mayo; BO AUC 8+10; 128 finales; comparacion pareada 32 contra 32.
+Se reutiliza solo epic-sin3-20261206-164310 ; maximo 8 horas; pruebas nativas antes de entrenar.
+INICIANDO EXPERIMENTOS. CORTE UTC: 2026-12-08T21:00:00Z
+.....
+----------------------------------------------------------------------
+Ran 7 tests in 0.080s
+
+OK
+VM iniciada. Consultar python3 ~/epic_auc_mayo.py --status. No repetir --launch.
+EXPERIMENTOS VM: TERMINATED CORTE UTC: None
+{"completado": true, "jobs": [{"completado": true}], "exit": {"exit_code": 0}}
+PRECHECK_OK: EPIC sin internet CON lag12; mayo; BO AUC 8+10; 128 finales; comparacion pareada 32 contra 32.
+Se reutiliza solo epic-sin3-20261206-164310 ; maximo 8 horas; pruebas nativas antes de entrenar.
+Para lanzar: python3 ~/epic_auc_mayo.py --launch

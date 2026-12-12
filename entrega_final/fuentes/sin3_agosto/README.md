@@ -1,0 +1,3 @@
+# SIN3 agosto
+
+Corrida posterior a la competencia. Eliminé `internet`, `tmobile_app` y `cmobile_app_trx` antes de calcular lags/deltas 1, 2 y 12. No se trata de eliminar lag 3. Reutilicé la iteración 8 de la BO de SIN3, sin volver a optimizar. La corrida de agosto terminó las 32 semillas con código de salida 0, según el estado recuperado. El archivo `params.json` conserva los parámetros de LightGBM y `features.txt` la lista/orden de 1.045 columnas del script original (incluye las columnas de identificación según esa receta). La secuencia de semillas se genera con el protocolo original de R y primigenia 230047. La reejecución local se facilita con `../reentrenar_sin3.py`; no la certifiqué en este entorno.

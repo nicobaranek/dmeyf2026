@@ -1,0 +1,7 @@
+library(yaml)
+c<-yaml::read_yaml('config-epic.yaml',eval.expr=TRUE)
+source('protocol.R')
+validate_protocol(c$training$train,c$training$validate,c$produccion$train_final,c$produccion$future)
+stopifnot(c$bayesian$metrica=='gan',c$produccion$semillas_finales==128L,c$training$semilla_primigenia==230071L,c$tratamiento=='sin_internet')
+stopifnot(file.exists(file.path(c$directorios$datasets,'competencia_02.csv')))
+cat('PROTOCOLO_JUNIO_OK BO_hasta_febrero_valida_abril_FINAL_hasta_abril_evalua_junio\n')

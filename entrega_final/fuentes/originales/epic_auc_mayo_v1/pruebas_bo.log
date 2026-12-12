@@ -1,0 +1,3 @@
+/tmp/r-audit/usr/lib/R/bin/exec/R: /lib/x86_64-linux-gnu/libpcre2-8.so.0: no version information available (required by /tmp/r-audit/usr/lib/R/lib/libR.so)
+Error: Faltan paquetes: R.utils,rlist,rlang,ulimit,primes,bbotk,mlr3,mlr3mbo,mlr3learners,DiceKriging,yaml,paradox,Rcpp
+Execution halted

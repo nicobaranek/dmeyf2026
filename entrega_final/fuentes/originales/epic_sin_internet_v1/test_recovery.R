@@ -1,0 +1,20 @@
+options(repos=c(CRAN='https://cloud.r-project.org'))
+for(p in c('digest','data.table')) if(!requireNamespace(p,quietly=TRUE)) install.packages(p)
+source('/home/ds/epic_run/paquete/recovery.R')
+setwd(tempdir());dir.create('recovery_test',showWarnings=FALSE);setwd('recovery_test')
+RUN_CONTEXT <- 'test'
+calls <- 0L
+lgb.train <- function(data,param) {calls <<- calls+1L;list(params=param)}
+lgb.save <- function(booster,filename) saveRDS(booster,filename)
+lgb.load <- function(file) readRDS(file)
+p <- list(seed=42,num_iterations=32)
+a <- load_or_train(NULL,p,'BO');b <- load_or_train(NULL,p,'BO')
+stopifnot(calls==1L,identical(a,b))
+p$seed <- 43;c <- load_or_train(NULL,p,'BO');stopifnot(calls==2L)
+f <- file.path('cache_BO',paste0(model_key(p,'BO'),'.txt'))
+writeLines('corrupto',f);c <- load_or_train(NULL,p,'BO');stopifnot(calls==3L)
+atomic_rds(list(iter=1,metrica=4),'cache_objectives/a.rds')
+atomic_rds(list(iter=2,metrica=5),'cache_objectives/b.rds')
+restore_objective_log()
+t <- data.table::fread('BO_log.txt');stopifnot(nrow(t)==2,identical(t$iter,1:2))
+cat('RECOVERY_TEST_OK\n')
