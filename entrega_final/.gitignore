@@ -1,0 +1,11 @@
+datos/
+datos_crudos/
+respaldos/
+fuentes/
+resultado/
+reentrenamiento*/
+.ipynb_checkpoints/
+__pycache__/
+*.csv.gz
+*.rds
+*.zip
