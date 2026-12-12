@@ -1,0 +1,79 @@
+{
+  "mes": 202108,
+  "envios": 11000,
+  "universo": 164647,
+  "metodo": "rank",
+  "original": {
+    "EPIC": 25,
+    "INTRAMES64": 25,
+    "FIJO3000": 50
+  },
+  "alternativo": {
+    "CLASICA": 30,
+    "EPIC": 25,
+    "INTRAMES64": 20,
+    "SIN3": 15,
+    "FIJO3000": 10
+  },
+  "familias": {
+    "EPIC": {
+      "columna": "prob_promedio",
+      "semillas": 256
+    },
+    "INTRAMES64": {
+      "columna": "intrames64",
+      "semillas": 64
+    },
+    "FIJO3000": {
+      "columna": "fijo3",
+      "semillas": 3
+    },
+    "CONTROL": {
+      "columna": "control_nuevo32",
+      "semillas": 32
+    },
+    "CLASICA": {
+      "columna": "clasica128",
+      "semillas": 128
+    },
+    "AVG": {
+      "columna": "avg32",
+      "semillas": 32
+    },
+    "CLASICA_AVG": {
+      "columna": "clasavg32",
+      "semillas": 32
+    },
+    "INTRAMES_ANTERIOR": {
+      "columna": "intrames32",
+      "semillas": 32
+    },
+    "SIN3": {
+      "columna": "sin3_32",
+      "semillas": 32
+    },
+    "SIN12": {
+      "columna": null,
+      "semillas": null
+    },
+    "AUC": {
+      "columna": null,
+      "semillas": null
+    },
+    "FIJO6000": {
+      "columna": null,
+      "semillas": null
+    },
+    "EPIC_230071": {
+      "columna": null,
+      "semillas": null
+    }
+  },
+  "sha256": {
+    "maestro_original": "1583a6e3dd0479be69fdb5a85be9c282c580802a85d50e46bf4018bcd99ff654",
+    "sin3": "669f6cbbb0872c278a675a5572067cb14ac266dbdb9344729d6a575ff340ceb0",
+    "original": "a247d4234971daca850b557763fe3070978393adaf1cd357fd3b0e70258505a9",
+    "alternativo": "9ec756f976b909b70e2e135427fe473d9e95abc37aab124fa67b3122ce509e52",
+    "crudo": "6c3ec2fb4d94521c0c3cc72988c4019c8b65a157d81e0f3b6d7e1b87e0c306f4"
+  }
+}
